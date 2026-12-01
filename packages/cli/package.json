@@ -42,10 +42,10 @@
     "@event-specification-gedoens/typescript-config": "*",
     "@types/node": "^24.0.10",
     "@types/json-schema": "^7.0.15",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.4",
     "tsx": "~4.21.1",
     "tsup": "^8.5.0",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"
