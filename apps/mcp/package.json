@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "@drizzle-team/brocli": "^0.11.0",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.0",
     "@solace-labs/ep-openapi-node": "^3.0.0",
     "@solace-labs/ep-rt-openapi-node": "^1.1.0",
     "@solace-labs/ep-sdk": "^0.63.0",
@@ -49,17 +49,17 @@
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "winston": "^3.19.0",
-    "zod": "^4.1.12"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@event-specification-gedoens/migration-core": "*",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/node": "^24.0.3",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.4",
     "tsup": "^8.5.0",
     "tsx": "~4.21.1",
     "typescript": "^5.8.3",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   }
 }
