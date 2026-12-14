@@ -21,6 +21,14 @@ describe('migrate command', () => {
     });
   });
 
+  it('accepts an exact schema key', async () => {
+    const result = await test(
+      createMigrateCommand({ execute: vi.fn() }),
+      'to-structured asyncapi.json --event-key Order',
+    );
+    expect(result).toMatchObject({ type: 'handler', options: { eventKey: 'Order' } });
+  });
+
   it('rejects unsupported migration actions', async () => {
     const result = await test(
       createMigrateCommand({ execute: vi.fn() }),

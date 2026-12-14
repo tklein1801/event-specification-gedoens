@@ -1,6 +1,9 @@
 import {
   AsyncApiMigrationFactory,
   type AsyncApiDocument,
+  type AsyncApiSchema,
+  selectEventSchema,
+  serializeAsyncApi,
   type AsyncApiMigration,
   type AsyncApiSpecification,
   type MigrationAction,
@@ -10,6 +13,7 @@ import { AsyncApiSpecificationReader } from './AsyncApiSpecificationReader';
 import {
   AsyncApiSpecificationWriter,
   type SpecificationWriter,
+  formatFor,
 } from './AsyncApiSpecificationWriter';
 
 export interface MigrationFactory {
@@ -21,7 +25,11 @@ export interface SpecificationReader {
 }
 
 export interface AsyncApiMigrator {
-  execute(filePath: string, action: MigrationAction): AsyncApiDocument;
+  execute(
+    filePath: string,
+    action: MigrationAction,
+    eventKey?: string,
+  ): AsyncApiDocument | AsyncApiSchema;
 }
 
 export class MigrateAsyncApi implements AsyncApiMigrator {
@@ -32,9 +40,18 @@ export class MigrateAsyncApi implements AsyncApiMigrator {
   ) {}
 
   @log
-  execute(filePath: string, action: MigrationAction): AsyncApiDocument {
+  execute(
+    filePath: string,
+    action: MigrationAction,
+    eventKey?: string,
+  ): AsyncApiDocument | AsyncApiSchema {
     const source = this.reader.read(filePath).toDocument();
     const target = this.migrationFactory.create(action).migrate(source);
+    if (eventKey !== undefined) {
+      const schema = selectEventSchema(target, eventKey);
+      process.stdout.write(serializeAsyncApi(schema, formatFor(filePath)));
+      return schema;
+    }
     this.writer.write(filePath, target);
     return target;
   }

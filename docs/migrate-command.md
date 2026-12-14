@@ -2,16 +2,21 @@
 
 The `migrate` command converts a JSON or YAML AsyncAPI specification between AsyncAPI 2.x with unstructured CloudEvents and AsyncAPI 3.x with structured CloudEvents. The same migration-core API powers the CLI and browser application. See [Structured and unstructured CloudEvents](structured-vs-unstructured.md) for the conceptual differences.
 
-> The command overwrites the specified file only after the migration succeeds. Commit or back up production specifications before running it.
+> Without `--event-key`, the command overwrites the specified file only after the migration succeeds. Commit or back up production specifications before running it.
 
 ## Usage
 
 ```sh
 esg migrate to-structured asyncapi.json
 esg migrate to-unstructured asyncapi.json
+esg migrate to-structured asyncapi.yaml --event-key OrderCreated > order.yaml
 ```
 
-The command alias is `m`. The input may be JSON, YAML, or YML. A successful migration overwrites the file using JSON for `.json` paths and YAML for `.yaml` or `.yml` paths.
+With `--event-key`, the input file stays unchanged. The CLI prints only the selected schema to stdout in the file's format. Use the exact, case-sensitive key from `components.schemas` **after migration**. Local references are expanded. A blank or unknown key fails with exit code 1.
+
+The command alias is `m`. The input may be JSON, YAML, or YML. Without `--event-key`, a successful migration overwrites the file using JSON for `.json` paths and YAML for `.yaml` or `.yml` paths.
+
+The entire document is migrated before selection. For `to-structured`, the selected event schema contains the CloudEvent envelope with business data under `properties.data`. For `to-unstructured`, it contains the business schema, including any nested schemas generated during migration. External, missing or circular references that prevent expansion cause an error. Redirect output to a separate file to avoid truncating the input.
 
 ## `to-structured`
 
