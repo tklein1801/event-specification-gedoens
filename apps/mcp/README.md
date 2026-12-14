@@ -62,7 +62,9 @@ The always-available `migrate_asyncapi` tool converts YAML or JSON AsyncAPI spec
 - `to-structured`: AsyncAPI 2.x / unstructured → AsyncAPI 3.x / structured
 - `to-unstructured`: AsyncAPI 3.x / structured → AsyncAPI 2.x / unstructured
 
-It accepts `content`, `action`, and an optional `format` (`yaml` or `json`) and uses the same migration core as the webapp and CLI.
+It accepts `content`, `action`, optional `eventKey`, and optional `format` (`yaml` or `json`) and uses the same migration core as the webapp and CLI.
+
+Set `eventKey` to an exact key in the migrated `components.schemas` to receive only that schema with local references expanded. Omit it for the full specification.
 
 ## Documentation
 

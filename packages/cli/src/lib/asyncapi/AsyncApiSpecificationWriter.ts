@@ -14,11 +14,11 @@ export interface SpecificationWriter {
 export class AsyncApiSpecificationWriter implements SpecificationWriter {
   @log
   write(filePath: string, document: AsyncApiDocument): void {
-    writeFileSync(filePath, serializeAsyncApi(document, this.formatFor(filePath)), 'utf8');
+    writeFileSync(filePath, serializeAsyncApi(document, formatFor(filePath)), 'utf8');
   }
+}
 
-  private formatFor(filePath: string): SpecificationFormat {
-    const extension = extname(filePath).toLowerCase();
-    return extension === '.yaml' || extension === '.yml' ? 'yaml' : 'json';
-  }
+export function formatFor(filePath: string): SpecificationFormat {
+  const extension = extname(filePath).toLowerCase();
+  return extension === '.yaml' || extension === '.yml' ? 'yaml' : 'json';
 }

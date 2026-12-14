@@ -1,3 +1,4 @@
+import { selectEventSchema, type AsyncApiSchema } from './selectEventSchema';
 import { AsyncApiSpecification, type AsyncApiDocument } from './AsyncApiSpecification';
 import { InvalidAsyncApiSpecification } from './InvalidAsyncApiSpecification';
 import { AsyncApiMigrationFactory } from './migrate/AsyncApiMigrationFactory';
@@ -25,7 +26,27 @@ export function parseJsonAsyncApi(input: string): AsyncApiDocument {
   return new AsyncApiSpecification(value).toDocument();
 }
 
-export function migrateJsonAsyncApi(input: string, action: MigrationAction): AsyncApiDocument {
+export function migrateJsonAsyncApi(
+  input: string,
+  action: MigrationAction,
+  eventKey?: undefined,
+): AsyncApiDocument;
+export function migrateJsonAsyncApi(
+  input: string,
+  action: MigrationAction,
+  eventKey: string,
+): AsyncApiSchema;
+export function migrateJsonAsyncApi(
+  input: string,
+  action: MigrationAction,
+  eventKey?: string,
+): AsyncApiDocument | AsyncApiSchema;
+export function migrateJsonAsyncApi(
+  input: string,
+  action: MigrationAction,
+  eventKey?: string,
+): AsyncApiDocument | AsyncApiSchema {
   const source = parseJsonAsyncApi(input);
-  return new AsyncApiMigrationFactory().create(action).migrate(source);
+  const document = new AsyncApiMigrationFactory().create(action).migrate(source);
+  return eventKey === undefined ? document : selectEventSchema(document, eventKey);
 }

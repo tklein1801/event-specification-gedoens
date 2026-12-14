@@ -93,9 +93,12 @@ esg list-messages asyncapi.json
 esg list-schemas asyncapi.yaml
 esg migrate to-structured asyncapi.yaml
 esg migrate to-unstructured asyncapi.json
+esg migrate to-structured asyncapi.yaml --event-key OrderCreated > order.yaml
 ```
 
-Migration overwrites the supplied file after a successful transformation and preserves JSON/YAML based on the file extension. Use `--verbose` for debug output, `--silent` to suppress logs, and `esg --help` for the complete command reference.
+With `--event-key`, the input file stays unchanged. The CLI prints only the selected schema to stdout in the file's format. Use the exact, case-sensitive key from `components.schemas` **after migration**. Local references are expanded. A blank or unknown key fails with exit code 1.
+
+Without `--event-key`, migration overwrites the supplied file after a successful transformation and preserves JSON/YAML based on the file extension. Use `--verbose` for debug output, `--silent` to suppress logs, and `esg --help` for the complete command reference.
 
 ## Skill installation
 
@@ -117,6 +120,8 @@ Its public API accepts a YAML/JSON string or an object:
 import { migrateAsyncApi, migrateAsyncApiText } from '@event-specification-gedoens/migration-core';
 
 const document = migrateAsyncApi(sourceObject, 'to-structured');
+const schema = migrateAsyncApi(sourceObject, 'to-structured', 'OrderCreated');
+const json = migrateAsyncApiText(yamlSource, 'to-structured', 'json', 'OrderCreated').content;
 const { content } = migrateAsyncApiText(yamlSource, 'to-unstructured');
 ```
 

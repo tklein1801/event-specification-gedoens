@@ -8,5 +8,5 @@ const formats = {
 export const logger = createLogger({
   level: 'info',
   format: formats.pretty,
-  transports: [new transports.Console()],
+  transports: [new transports.Console({ stderrLevels: ['debug', 'error'] })],
 });
