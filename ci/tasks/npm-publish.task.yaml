@@ -1,0 +1,30 @@
+platform: linux
+image_resource:
+  type: registry-image
+  source:
+    repository: node
+    tag: '24-alpine'
+inputs:
+  - name: npm-packages
+params:
+  PACKAGE:
+  NPM_TOKEN:
+run:
+  path: sh
+  dir: npm-packages
+  args:
+    - -eu
+    - -c
+    - |
+      case "$PACKAGE" in
+        cli|mcp) ;;
+        *) echo 'Expected PACKAGE to be cli or mcp' >&2; exit 1 ;;
+      esac
+      [ -s "$PACKAGE.tgz" ] || { echo "Missing archive: $PACKAGE.tgz" >&2; exit 1; }
+      : "${NPM_TOKEN:?NPM_TOKEN is required}"
+
+      NPM_CONFIG_USERCONFIG=$(mktemp)
+      export NPM_CONFIG_USERCONFIG
+      trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+      printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+      npm publish "./$PACKAGE.tgz" --access public --tag latest --ignore-scripts

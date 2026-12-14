@@ -30,11 +30,6 @@ resource_types:
     source:
       repository: pix4d/cogito
       tag: '0.17.3'
-  - name: npm
-    type: registry-image
-    check_every: 24h
-    source:
-      repository: timotto/concourse-npm-resource
   - name: ssh-scp
     type: registry-image
     source:
@@ -81,20 +76,6 @@ resources:
       owner: ((repository.owner))
       repository: ((repository.name))
       access_token: ((github.pat))
-  - name: cli-npm-release
-    type: npm
-    icon: npm
-    source:
-      package: '@tklein1801/esg-cli'
-      registry:
-        token: ((npm.token))
-  - name: mcp-npm-release
-    type: npm
-    icon: npm
-    source:
-      package: '@tklein1801/esg-mcp'
-      registry:
-        token: ((npm.token))
   - name: webapp-docker-release
     type: docker-image
     icon: docker
@@ -224,14 +205,18 @@ jobs:
             params:
               name: version/version
               tag: version/version
-          - put: cli-npm-release
+          - &publish-cli
+            task: cli-npm-release
+            file: repository/ci/tasks/npm-publish.task.yaml
             params:
-              path: repository/packages/cli
-              public: 'true'
-          - put: mcp-npm-release
+              PACKAGE: cli
+              NPM_TOKEN: ((npm.token))
+          - &publish-mcp
+            task: mcp-npm-release
+            file: repository/ci/tasks/npm-publish.task.yaml
             params:
-              path: repository/apps/mcp
-              public: 'true'
+              PACKAGE: mcp
+              NPM_TOKEN: ((npm.token))
           - put: webapp-docker-release
             get_params: { skip_download: true }
             params:
@@ -257,14 +242,8 @@ jobs:
             params:
               name: version/version
               tag: version/version
-          - put: cli-npm-release
-            params:
-              path: repository/packages/cli
-              public: 'true'
-          - put: mcp-npm-release
-            params:
-              path: repository/apps/mcp
-              public: 'true'
+          - *publish-cli
+          - *publish-mcp
           - put: webapp-docker-release
             get_params: { skip_download: true }
             params:
@@ -290,14 +269,8 @@ jobs:
             params:
               name: version/version
               tag: version/version
-          - put: cli-npm-release
-            params:
-              path: repository/packages/cli
-              public: 'true'
-          - put: mcp-npm-release
-            params:
-              path: repository/apps/mcp
-              public: 'true'
+          - *publish-cli
+          - *publish-mcp
           - put: webapp-docker-release
             get_params: { skip_download: true }
             params:

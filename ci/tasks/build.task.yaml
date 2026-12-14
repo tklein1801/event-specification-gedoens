@@ -3,7 +3,7 @@ image_resource:
   type: registry-image
   source:
     repository: node
-    tag: alpine
+    tag: '24-alpine'
 inputs:
   - name: repository
   - name: version
@@ -11,6 +11,7 @@ inputs:
 outputs:
   - name: repository
   - name: version
+  - name: npm-packages
 caches:
   - path: node_modules
 params:
@@ -24,28 +25,23 @@ run:
   args:
     - -ecx
     - |
+      npm ci
       if [ "$PREPARE_RELEASE" = 'true' ]; then
-        if [ ! -f ../version/version ]; then
-          echo 'Missing version file: ../version/version' >&2
-          exit 1
-        fi
+        # Both CLIs embed their package version during bundling.
         NEW_VERSION="$(cat ../version/version)"
+        npm version "$NEW_VERSION" --no-git-tag-version --workspace=packages/cli --workspace=apps/mcp
       fi
 
-      npm ci
       npm test
       npm run build
 
       if [ "$PREPARE_RELEASE" = 'true' ]; then
-        echo "Preparing version $NEW_VERSION"
-        (
-          cd packages/cli
-          npm version "$NEW_VERSION" --no-git-tag-version
-          npm publish --access public --tag latest --dry-run
-        )
-        (
-          cd apps/mcp
-          npm version "$NEW_VERSION" --no-git-tag-version
-          npm publish --access public --tag latest --dry-run
-        )
+        cd ../npm-packages
+        pack_and_check() {
+          archive=$(npm pack "$1" --ignore-scripts --silent)
+          mv "$archive" "$2.tgz"
+          npm publish "./$2.tgz" --access public --tag latest --ignore-scripts --dry-run
+        }
+        pack_and_check ../repository/packages/cli cli
+        pack_and_check ../repository/apps/mcp mcp
       fi

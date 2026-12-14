@@ -135,7 +135,7 @@ Reusable React components belong in `packages/ui`, not in an individual app. Its
 
 ## CI and releases
 
-Concourse runs the build and test gates, then validates the webapp Docker image without publishing it. Successful builds create an RC version. Afterward, a manual `release-patch`, `release-minor`, or `release-major` job publishes the CLI and MCP packages to npm, creates a webapp Docker image, and creates a GitHub release. See [versioning and releases](docs/versioning.md) for setup and details.
+Concourse runs tests, builds the project and checks both npm archives with a dry run. Successful builds push the validated webapp image to GHCR with a commit tag and save an RC version. A manual `release-patch`, `release-minor`, or `release-major` job publishes the CLI and MCP packages to npm, pushes the release image and creates a GitHub release. See [versioning and releases](docs/versioning.md) for setup and details.
 
 ## Documentation
 
