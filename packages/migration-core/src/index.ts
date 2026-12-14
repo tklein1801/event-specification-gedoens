@@ -8,3 +8,4 @@ export * from './migrate/AsyncApiMigration';
 export * from './migrate/AsyncApiMigrationFactory';
 export * from './migrate/ToStructuredAsyncApiMigration';
 export * from './migrate/ToUnstructuredAsyncApiMigration';
+export * from './selectEventSchema';

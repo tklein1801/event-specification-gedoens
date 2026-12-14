@@ -1,3 +1,4 @@
+import { selectEventSchema, type AsyncApiSchema } from './selectEventSchema';
 import { parse, stringify } from 'yaml';
 import { AsyncApiSpecification, type AsyncApiDocument } from './AsyncApiSpecification';
 import { InvalidAsyncApiSpecification } from './InvalidAsyncApiSpecification';
@@ -47,17 +48,72 @@ export function parseAsyncApi(input: string | object): AsyncApiDocument {
   return new AsyncApiSpecification(value).toDocument();
 }
 
-export function migrateAsyncApi(input: string | object, action: MigrationAction): AsyncApiDocument {
+export function migrateAsyncApi(
+  input: string | object,
+  action: MigrationAction,
+  eventKey?: undefined,
+): AsyncApiDocument;
+export function migrateAsyncApi(
+  input: string | object,
+  action: MigrationAction,
+  eventKey: string,
+): AsyncApiSchema;
+export function migrateAsyncApi(
+  input: string | object,
+  action: MigrationAction,
+  eventKey?: string,
+): AsyncApiDocument | AsyncApiSchema;
+export function migrateAsyncApi(
+  input: string | object,
+  action: MigrationAction,
+  eventKey?: string,
+): AsyncApiDocument | AsyncApiSchema {
   const source = parseAsyncApi(input);
-  return new AsyncApiMigrationFactory().create(action).migrate(source);
+  const document = new AsyncApiMigrationFactory().create(action).migrate(source);
+  return eventKey === undefined ? document : selectEventSchema(document, eventKey);
+}
+
+export interface MigratedEventSchemaText {
+  schema: AsyncApiSchema;
+  asyncapi: string;
+  content: string;
+  format: SpecificationFormat;
 }
 
 export function migrateAsyncApiText(
   input: string,
   action: MigrationAction,
+  format?: SpecificationFormat,
+  eventKey?: undefined,
+): MigratedAsyncApiText;
+export function migrateAsyncApiText(
+  input: string,
+  action: MigrationAction,
+  format: SpecificationFormat | undefined,
+  eventKey: string,
+): MigratedEventSchemaText;
+export function migrateAsyncApiText(
+  input: string,
+  action: MigrationAction,
+  format?: SpecificationFormat,
+  eventKey?: string,
+): MigratedAsyncApiText | MigratedEventSchemaText;
+export function migrateAsyncApiText(
+  input: string,
+  action: MigrationAction,
   format: SpecificationFormat = detectSpecificationFormat(input),
-): MigratedAsyncApiText {
+  eventKey?: string,
+): MigratedAsyncApiText | MigratedEventSchemaText {
   const document = migrateAsyncApi(input, action);
+  if (eventKey !== undefined) {
+    const schema = selectEventSchema(document, eventKey);
+    return {
+      schema,
+      asyncapi: document.asyncapi,
+      content: serializeAsyncApi(schema, format),
+      format,
+    };
+  }
   return {
     document,
     content: serializeAsyncApi(document, format),
@@ -65,7 +121,10 @@ export function migrateAsyncApiText(
   };
 }
 
-export function serializeAsyncApi(document: AsyncApiDocument, format: SpecificationFormat): string {
+export function serializeAsyncApi(
+  document: AsyncApiDocument | AsyncApiSchema,
+  format: SpecificationFormat,
+): string {
   return format === 'json'
     ? `${JSON.stringify(document, null, 2)}\n`
     : stringify(document, { indent: 2, lineWidth: 0 });

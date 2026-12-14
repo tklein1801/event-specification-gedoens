@@ -64,3 +64,87 @@ describe('migration-core public API', () => {
     }
   });
 });
+
+describe('event schema selection', () => {
+  const source = {
+    asyncapi: '2.6.0',
+    components: {
+      messages: {
+        OrderCreated: { payload: { $ref: '#/components/schemas/Order' } },
+        Other: { payload: { type: 'string' } },
+      },
+      schemas: {
+        Order: {
+          type: 'object',
+          properties: { customer: { $ref: '#/components/schemas/Customer' } },
+        },
+        Customer: { type: 'object', properties: { age: { type: 'integer' } } },
+      },
+    },
+  };
+  const json = JSON.stringify(source);
+
+  it('selects the migrated envelope by schema key across all entry points', () => {
+    const schema = migrateAsyncApi(source, 'to-structured', 'Order');
+    expect(schema).toMatchObject({
+      required: expect.arrayContaining(['specversion', 'data']),
+      properties: { data: { properties: { customer: source.components.schemas.Customer } } },
+    });
+    expect(schema).not.toHaveProperty('components');
+    expect(migrateJsonAsyncApi(json, 'to-structured', 'Order')).toEqual(schema);
+    const result = migrateAsyncApiText(json, 'to-structured', undefined, 'Order');
+    expect(result).toEqual({
+      schema,
+      content: expect.any(String),
+      asyncapi: '3.0.0',
+      format: 'json',
+    });
+    expect(JSON.parse(result.content)).toEqual(schema);
+    expect(JSON.stringify(source)).toBe(json);
+  });
+
+  it('expands newly generated nested schemas against the target document', () => {
+    const structured = migrateAsyncApi(source, 'to-structured');
+    const result = migrateAsyncApiText(
+      JSON.stringify(structured),
+      'to-unstructured',
+      'yaml',
+      'Order',
+    );
+    expect(result.schema).toEqual({
+      type: 'object',
+      properties: {
+        customer: { type: 'object', properties: { age: { type: 'integer', format: 'int64' } } },
+      },
+    });
+    expect(result.content).toContain('format: int64');
+    expect(result.content).not.toContain('$ref');
+    expect(result.asyncapi).toBe('2.0.0');
+  });
+
+  it.each(['OrderCreated', 'order', 'Customer', 'toString', ' Order'])(
+    'rejects absent output key %s',
+    (key) => {
+      expect(() => migrateAsyncApi(source, 'to-structured', key)).toThrow(
+        expect.objectContaining({ code: 'EVENT_SCHEMA_NOT_FOUND' }),
+      );
+    },
+  );
+
+  it('rejects blank keys and missing schemas', () => {
+    expect(() => migrateAsyncApi(source, 'to-structured', ' ')).toThrow(
+      expect.objectContaining({ code: 'INVALID_EVENT_KEY' }),
+    );
+    expect(() => migrateAsyncApi({ asyncapi: '2.6.0' }, 'to-structured', 'Order')).toThrow(/Order/);
+  });
+
+  it.each(['#/components/schemas/Loop', '#/components/schemas/Missing', 'external.json'])(
+    'rejects unresolved references %s',
+    ($ref) => {
+      const input = { asyncapi: '3.0.0', components: { schemas: { Loop: { $ref } } } };
+      expect(() => migrateAsyncApi(input, 'to-unstructured', 'Loop')).toThrow(
+        InvalidAsyncApiSpecification,
+      );
+    },
+  );
+});
