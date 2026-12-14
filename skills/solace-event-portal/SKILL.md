@@ -175,6 +175,20 @@ additional CLI process. It accepts:
 - `content`: AsyncAPI JSON or YAML text.
 - `action`: `to-structured` or `to-unstructured`.
 - `format`: optional `yaml` or `json` output format.
+- `eventKey`: optional exact, case-sensitive key from the migrated
+  `components.schemas`. Omit it for a complete document.
+
+For one event schema, pass the known schema key as `eventKey`. If the key is
+unknown, migrate without it first. Inspect the resulting schemas and message
+payload references. If the mapping is unique, repeat the migration on the
+original input with that key. Otherwise ask the user to choose among the
+matching keys. Never guess from a message name or CloudEvent type.
+
+With a key, `content` is the serialized schema with local references expanded.
+Check the returned key, target version and schema. For a structured Event
+Portal schema version, keep the entire CloudEvent envelope including
+`properties.data`. Pass the returned string directly as schema content after
+the usual write checks. Stop on migration errors.
 
 Use `to-structured` for the canonical Event Portal representation and
 `to-unstructured` only when an S4 EEE-Framework-compatible AsyncAPI 2.x
@@ -187,7 +201,7 @@ document is explicitly needed. The migration convention is:
 - Unstructured CloudEvents keep context in headers and business data in the
   payload.
 
-Validate the returned `asyncapi` version, channels, operations, messages,
+For full documents, validate the returned `asyncapi` version, channels, operations, messages,
 components, and references before persisting it. External or circular schema
 references and unsupported constructs may require manual review.
 
