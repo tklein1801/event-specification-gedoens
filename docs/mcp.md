@@ -150,13 +150,25 @@ All tools are grouped by domain. Read-only tools (`get_*`, list operations) are 
 
 Input parameters:
 
-| Parameter | Required | Description                                                   |
-| :-------- | :------: | :------------------------------------------------------------ |
-| `content` |   Yes    | AsyncAPI specification as YAML or JSON                        |
-| `action`  |   Yes    | `to-structured` or `to-unstructured`                          |
-| `format`  |    No    | Output format: `yaml` or `json`; defaults to the input format |
+| Parameter  | Required | Description                                                    |
+| :--------- | :------: | :------------------------------------------------------------- |
+| `content`  |   Yes    | AsyncAPI specification as YAML or JSON                         |
+| `action`   |   Yes    | `to-structured` or `to-unstructured`                           |
+| `format`   |    No    | Output format: `yaml` or `json`; defaults to the input format  |
+| `eventKey` |    No    | Exact, case-sensitive key in the migrated `components.schemas` |
 
-The result contains the migrated specification in `content`, its `format`, the selected `action`, and the resulting AsyncAPI version. Invalid syntax, unsupported versions, and migration validation errors are returned as MCP tool errors.
+With `eventKey`, the result includes the key and `content` contains only the serialized schema with local references expanded. Blank or unknown keys and references that cannot be expanded return tool errors. For example, to request a structured envelope:
+
+```json
+{
+  "content": "asyncapi: 2.6.0\ncomponents:\n  messages:\n    OrderCreated:\n      payload: {type: string}\n",
+  "action": "to-structured",
+  "format": "json",
+  "eventKey": "OrderCreated"
+}
+```
+
+Without `eventKey`, the result contains the migrated specification in `content`, its `format`, the selected `action`, and the resulting AsyncAPI version. Invalid syntax, unsupported versions, and migration validation errors are returned as MCP tool errors.
 
 Example tool arguments:
 

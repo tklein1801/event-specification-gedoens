@@ -51,6 +51,38 @@ describe('migrate_asyncapi MCP tool', () => {
     expect(JSON.parse(response.content).asyncapi).toBe('2.0.0');
   });
 
+  it('returns only the selected schema as content and keeps migration metadata', async () => {
+    const handler = registeredHandlers().get('migrate_asyncapi')!;
+    const result = await handler({
+      content:
+        'asyncapi: 2.6.0\ncomponents:\n  messages:\n    Order:\n      payload: {type: string}\n',
+      action: 'to-structured',
+      eventKey: 'Order',
+      format: 'json',
+    });
+    const response = JSON.parse(result.content[0].text);
+    expect(response).toMatchObject({
+      eventKey: 'Order',
+      asyncapi: '3.0.0',
+      format: 'json',
+      action: 'to-structured',
+    });
+    expect(JSON.parse(response.content)).toMatchObject({
+      properties: { data: { type: 'string' } },
+    });
+    expect(JSON.parse(response.content)).not.toHaveProperty('asyncapi');
+  });
+
+  it('returns an MCP error for an unknown key', async () => {
+    const result = await registeredHandlers().get('migrate_asyncapi')!({
+      content: 'asyncapi: 2.6.0',
+      action: 'to-structured',
+      eventKey: 'Missing',
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain('Missing');
+  });
+
   it('returns an MCP error for an invalid migration input', async () => {
     const handler = registeredHandlers().get('migrate_asyncapi');
     expect(handler).toBeDefined();

@@ -31,29 +31,37 @@ export function registerMigrationTools(server: McpServer): void {
     'migrate_asyncapi',
     {
       description:
-        'Migrate an AsyncAPI specification between structured and unstructured CloudEvents.',
+        'Migrate an AsyncAPI specification between structured and unstructured CloudEvents, optionally returning one self-contained schema.',
       inputSchema: {
         content: z.string().min(1).describe('The AsyncAPI specification as YAML or JSON.'),
         action: z.enum(['to-structured', 'to-unstructured']).describe('The migration direction.'),
+        eventKey: z
+          .string()
+          .optional()
+          .describe(
+            'Exact key in components.schemas after migration. Omit for the complete specification.',
+          ),
         format: z
           .enum(['yaml', 'json'])
           .optional()
           .describe('The output format. Defaults to the input format.'),
       },
     },
-    async ({ content, action, format }) => {
+    async ({ content, action, format, eventKey }) => {
       try {
         const result = migrateAsyncApiText(
           content,
           action as MigrationAction,
           format as SpecificationFormat | undefined,
+          eventKey,
         );
 
         return ok({
           content: result.content,
           format: result.format,
           action,
-          asyncapi: result.document.asyncapi,
+          asyncapi: 'document' in result ? result.document.asyncapi : result.asyncapi,
+          eventKey,
         });
       } catch (error) {
         return err(error);
