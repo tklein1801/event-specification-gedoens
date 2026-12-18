@@ -59,9 +59,7 @@ describe('AsyncAPI migration app', () => {
       'href',
       'https://github.com/tklein1801/event-specification-gedoens',
     );
-    expect(
-      screen.getByText(`AsyncAPI Migration Studio · v${packageJson.version}`),
-    ).toBeInTheDocument();
+    expect(screen.getByText(`AsyncAPI Migration · v${packageJson.version}`)).toBeInTheDocument();
   });
 
   it('does not show an idle migration notice', () => {

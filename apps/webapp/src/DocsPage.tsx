@@ -6,7 +6,7 @@ import { documentation, type InlinePart, type MarkdownBlock } from './docs';
 interface DocsPageProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
-  onNavigate: (page: 'migration' | 'studio' | 'docs') => void;
+  onNavigate: (page: 'migration' | 'docs') => void;
 }
 
 function InlineContent({ parts }: { parts: InlinePart[] }) {
@@ -95,12 +95,6 @@ export function DocsPage({ darkMode, onToggleDarkMode, onNavigate }: DocsPagePro
               Migration
             </button>
             <button
-              className="rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              onClick={() => onNavigate('studio')}
-            >
-              Studio
-            </button>
-            <button
               className="rounded-lg bg-primary px-3 py-1.5 font-medium text-primary-foreground"
               aria-current="page"
             >
@@ -111,9 +105,7 @@ export function DocsPage({ darkMode, onToggleDarkMode, onNavigate }: DocsPagePro
             <BookOpen className="size-3.5" aria-hidden="true" />
             Documentation
           </div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            AsyncAPI Migration Studio Docs
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">AsyncAPI Migration Docs</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
             Project documentation, embedded at build time from the repository’s <code>docs/</code>{' '}
             folder.
