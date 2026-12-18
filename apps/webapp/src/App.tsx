@@ -33,7 +33,6 @@ import {
 } from 'lucide-react';
 import packageJson from '../package.json';
 import { SpecificationInfo } from './SpecificationInfo';
-import { StudioPage } from './StudioPage';
 import { DocsPage } from './DocsPage';
 
 type Status =
@@ -56,8 +55,7 @@ export function App() {
     if (storedTheme) return storedTheme === 'dark';
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
-  const [page, setPage] = useState<'migration' | 'studio' | 'docs'>(() => {
-    if (window.location.hash === '#studio') return 'studio';
+  const [page, setPage] = useState<'migration' | 'docs'>(() => {
     if (window.location.hash === '#docs' || window.location.hash.startsWith('#docs-'))
       return 'docs';
     return 'migration';
@@ -66,8 +64,7 @@ export function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      if (window.location.hash === '#studio') setPage('studio');
-      else if (window.location.hash === '#docs' || window.location.hash.startsWith('#docs-'))
+      if (window.location.hash === '#docs' || window.location.hash.startsWith('#docs-'))
         setPage('docs');
       else setPage('migration');
     };
@@ -75,7 +72,7 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  function navigate(nextPage: 'migration' | 'studio' | 'docs') {
+  function navigate(nextPage: 'migration' | 'docs') {
     window.location.hash = nextPage === 'migration' ? '' : nextPage;
     setPage(nextPage);
   }
@@ -186,16 +183,6 @@ export function App() {
     setStatus({ kind: 'success', message: `${label} copied to the clipboard.` });
   }
 
-  if (page === 'studio') {
-    return (
-      <StudioPage
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((current) => !current)}
-        onNavigate={navigate}
-      />
-    );
-  }
-
   if (page === 'docs') {
     return (
       <DocsPage
@@ -223,12 +210,6 @@ export function App() {
             </button>
             <button
               className="rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              onClick={() => navigate('studio')}
-            >
-              Studio
-            </button>
-            <button
-              className="rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
               onClick={() => navigate('docs')}
             >
               Docs
@@ -236,7 +217,7 @@ export function App() {
           </nav>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border bg-card/80 px-3 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur">
             <Sparkles className="size-3.5" aria-hidden="true" />
-            AsyncAPI Migration Studio
+            AsyncAPI Migration
           </div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Migrate CloudEvents between structured and unstructured mode.
@@ -485,7 +466,7 @@ export function App() {
       ) : null}
 
       <footer className="mt-5 flex flex-col items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground sm:flex-row">
-        <span>AsyncAPI Migration Studio · v{packageJson.version}</span>
+        <span>AsyncAPI Migration · v{packageJson.version}</span>
         <a
           className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           href="https://github.com/tklein1801/event-specification-gedoens"

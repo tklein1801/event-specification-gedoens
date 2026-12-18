@@ -1,9 +1,28 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { documentation, parseDocumentationSources, parseMarkdown } from './docs';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, '', '/');
+});
+
+describe('main navigation', () => {
+  it.each([
+    ['#studio', 'Migration'],
+    ['#docs-migrate-command', 'Docs'],
+  ])('opens %s with only Migration and Docs available', (hash, activePage) => {
+    window.history.replaceState(null, '', hash);
+    render(<App />);
+    const nav = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(nav.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Migration',
+      'Docs',
+    ]);
+    expect(nav.getByRole('button', { current: 'page' })).toHaveTextContent(activePage);
+  });
+});
 
 describe('documentation embedding', () => {
   it('parses headings, lists, tables, paragraphs, and fenced code', () => {
@@ -68,9 +87,7 @@ describe('documentation embedding', () => {
   it('renders the embedded documents on the Docs page', () => {
     window.location.hash = '#docs';
     render(<App />);
-    expect(
-      screen.getByRole('heading', { name: 'AsyncAPI Migration Studio Docs' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'AsyncAPI Migration Docs' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Versioning and releases' })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Migration command reference' }),
